@@ -1,9 +1,8 @@
-// Cole aqui o firebaseConfig do seu projeto (passo 4 do LEIA-ME.md)
 window.FIREBASE_CONFIG = {
-  apiKey: "COLE_AQUI",
-  authDomain: "COLE_AQUI",
-  projectId: "COLE_AQUI",
-  storageBucket: "COLE_AQUI",
-  messagingSenderId: "COLE_AQUI",
-  appId: "COLE_AQUI"
-};
+  apiKey: "AIzaSyCuKwHEWjz2OXGSOBUSfu0nZOkx5mSvbjM",
+  authDomain: "ed-barber-fila.firebaseapp.com",
+  projectId: "ed-barber-fila",
+  storageBucket: "ed-barber-fila.firebasestorage.app",
+  messagingSenderId: "996730966266",
+  appId: "1:996730966266:web:cfe8e788d5e3860406b943"
+};s
