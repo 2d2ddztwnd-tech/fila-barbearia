@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fila · Ed Barber Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yellowtail&display=swap">
+<style>
+:root{--bg:#ffffff;--card:#f5f5f5;--ink:#111111;--mut:#666666;--line:#e2e2e2;--gold:#b3262e;--goldbg:#f7dcdc;--ok:#2f7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--card:#161616;--ink:#ffffff;--mut:#a0a0a0;--line:#2a2a2a;--gold:#e5545c;--goldbg:#3a1518;--ok:#5fc48a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000000;--card:#161616;--ink:#ffffff;--mut:#a0a0a0;--line:#2a2a2a;--gold:#e5545c;--goldbg:#3a1518;--ok:#5fc48a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:6px}.brand img{width:72px;height:72px;border-radius:50%;border:3px solid var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25)}h1{font:400 38px/1 "Yellowtail","Brush Script MT",cursive;margin:0;color:var(--ink)}.studio{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-top:4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;border-radius:12px;cursor:pointer}
+button.on,button.pri{background:var(--gold);border-color:var(--gold);color:#fff}
+button.sm{padding:8px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 12px}
+label{font-size:13px;color:var(--mut)}
+.stats{display:flex;gap:8px;margin-bottom:12px}.stat{flex:1;text-align:center;background:var(--goldbg);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 28px Georgia,serif;color:var(--gold)}.stat small{color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.pos{width:34px;height:34px;border-radius:50%;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;font-weight:700;flex:none}
+.grow{flex:1;min-width:0}.grow div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grow small{color:var(--mut)}
+.me{border-color:var(--gold)}.tag{font-size:12px;color:var(--ok);font-weight:700}
+.big{font:700 44px Georgia,serif;color:var(--gold);margin:4px 0}
+.empty{color:var(--mut);text-align:center;padding:12px}
+.hide{display:none}
+a.wa{display:inline-block;font-weight:600;font-size:14px;text-decoration:none;background:var(--ok);color:#fff;padding:8px 12px;border-radius:12px}
+.foot{margin-top:24px;text-align:center;font-size:13px;color:var(--mut)}.foot a{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><img src="logo.jpg" alt="Ed Barber Studio"><div><h1>Ed Barber</h1><div class="studio">STUDIO · FILA VIRTUAL</div></div></header>
+  <p class="sub" id="status">Carregando fila…</p>
+  <div class="card hide" id="login"><b>Área do barbeiro</b>
+  <label for="email">E-mail</label><input id="email" type="email" autocomplete="username">
+  <label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password">
+  <button class="pri" id="doLogin" style="width:100%">Entrar</button><div id="loginErr" class="tag" style="color:var(--gold);margin-top:8px"></div></div>
+  <div class="tabs" id="tabs"><button class="on" id="tC">Sou cliente</button><button id="tB" class="hide">Painel do barbeiro</button></div>
+
+  <section id="client">
+    <div class="stats"><div class="stat"><b id="nWait">0</b><small>na fila</small></div><div class="stat"><b id="nTime">0</b><small>min de espera</small></div></div>
+    <div class="card" id="mine"></div>
+    <div class="card" id="joinBox">
+      <label for="name">Seu nome</label><input id="name" maxlength="30" placeholder="Ex.: João">
+      <label for="phone">WhatsApp com DDD (opcional, só a barbearia vê)</label><input id="phone" type="tel" inputmode="tel" maxlength="16" placeholder="(11) 91234-5678">
+      <label for="svc">Serviço</label>
+      <select id="svc"><option value="30">Corte (30 min)</option><option value="20">Barba (20 min)</option><option value="50">Corte + Barba (50 min)</option></select>
+      <button class="pri" id="join" style="width:100%">Entrar na fila</button>
+    </div>
+  </section>
+
+  <section id="barber" class="hide">
+    <div class="card" id="now"></div>
+    <div class="card"><b>Próximos</b><div id="list"></div></div>
+  </section>
+<div class="foot"><a href="#barbeiro">Área do barbeiro</a> <button class="sm hide" id="out">Sair</button></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SV={30:"Corte",20:"Barba",50:"Corte + Barba"};
+firebase.initializeApp(window.FIREBASE_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore();
+let items=[],phones={},user=null,isBarber=false,loaded=false,thanks=false,unC=null,lastKey=null,myId=null;
+try{myId=localStorage.getItem("ticket")}catch(e){}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function say(t){$("status").textContent=t}
+function waiting(){return items.filter(i=>i.status==="waiting")}
+function serving(){return items.find(i=>i.status==="serving")}
+function waitBefore(id){let m=serving()?10:0;for(const w of waiting()){if(w.id===id)break;m+=+w.minutes}return m}
+function wa(i,msg){let p=phones[i.uid];if(!p)return null;if(p.length<=11)p="55"+p;
+  const a=el("a","wa","WhatsApp");a.href="https://wa.me/"+p+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";return a}
+function alertMe(msg){
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.15)})}catch(e){}
+  try{if(Notification.permission==="granted")new Notification("Ed Barber Studio",{body:msg})}catch(e){}
+  document.title="🔔 "+msg;setTimeout(()=>{document.title="Fila · Ed Barber Studio"},8000);
+}
+function remove(i){
+  const b=db.batch();b.delete(db.collection("queue").doc(i.id));if(i.uid)b.delete(db.collection("contacts").doc(i.uid));
+  b.commit().catch(()=>say("Não foi possível remover."));
+}
+function tab(b){
+  $("client").classList.toggle("hide",b);$("barber").classList.toggle("hide",!b);
+  $("tC").classList.toggle("on",!b);$("tB").classList.toggle("on",b);
+}
+function render(){
+  const w=waiting(),s=serving();
+  $("nWait").textContent=w.length;
+  $("nTime").textContent=w.reduce((a,i)=>a+ +i.minutes,0)+(s?10:0);
+  if(loaded)say(s?"Atendendo agora: "+s.name:"Barbeiro livre");
+  const mine=items.find(i=>i.id===myId);
+  if(loaded&&myId&&!mine){myId=null;thanks=true;lastKey=null;try{localStorage.removeItem("ticket")}catch(e){}}
+  const box=$("mine");box.replaceChildren();
+  $("joinBox").classList.toggle("hide",!!mine);
+  box.classList.toggle("hide",!mine&&!thanks);box.classList.toggle("me",!!mine);
+  if(!mine&&thanks)box.appendChild(el("b","","Obrigado pela visita! ✂️"));
+  if(mine){
+    box.appendChild(el("small","","Olá, "+mine.name));
+    const key=mine.status==="serving"?"serving":(w[0]&&w[0].id===mine.id?"next":"other");
+    if(key!==lastKey){if(key==="next")alertMe("Você é o próximo! Fique por perto.");if(key==="serving")alertMe("É a sua vez! Pode ir até a cadeira.");lastKey=key}
+    if(mine.status==="serving"){box.appendChild(el("div","big","É a sua vez!"));box.appendChild(el("div","tag","Pode ir até a cadeira."))}
+    else{
+      if(key==="next"){const n=el("div","tag","🔔 Você é o próximo! Fique por perto.");n.style.margin="6px 0";box.appendChild(n)}
+      box.appendChild(el("div","big",(w.findIndex(i=>i.id===mine.id)+1)+"º na fila"));
+      box.appendChild(el("div","","Espera estimada: ~"+waitBefore(mine.id)+" min"));
+      const h=el("small","","Deixe esta página aberta para receber o aviso.");h.style.cssText="display:block;margin-top:6px";box.appendChild(h);
+      const b=el("button","sm","Sair da fila");b.style.marginTop="12px";
+      b.onclick=()=>{db.collection("queue").doc(mine.id).delete().catch(()=>{})};box.appendChild(b);
+    }
+  }
+  $("tB").classList.toggle("hide",!isBarber);
+  if(!isBarber&&!$("barber").classList.contains("hide"))tab(false);
+  if(!isBarber)return;
+  const now=$("now");now.replaceChildren();
+  if(s){
+    now.appendChild(el("small","","Em atendimento"));now.appendChild(el("div","",s.name+" · "+SV[s.minutes]));
+    const l=wa(s,"Olá, "+s.name+"! É a sua vez no Ed Barber Studio. Pode vir para a cadeira.");if(l){l.style.marginTop="10px";now.appendChild(l)}
+    const b=el("button","pri","Concluir atendimento");b.style.cssText="width:100%;margin-top:10px";b.onclick=()=>remove(s);now.appendChild(b);
+  }else{
+    now.appendChild(el("small","","Cadeira livre"));
+    const b=el("button","pri",w.length?"Chamar próximo: "+w[0].name:"Ninguém na fila");
+    b.style.cssText="width:100%;margin-top:10px";b.disabled=!w.length;
+    b.onclick=()=>db.collection("queue").doc(w[0].id).update({status:"serving"});now.appendChild(b);
+  }
+  const list=$("list");list.replaceChildren();
+  if(!w.length)list.appendChild(el("div","empty","Fila vazia"));
+  w.forEach((i,n)=>{
+    const r=el("div","row");r.appendChild(el("div","pos",n+1));
+    const g=el("div","grow");g.appendChild(el("div","",i.name));g.appendChild(el("small","",SV[i.minutes]+" · "+i.minutes+" min"));r.appendChild(g);
+    const l=wa(i,n===0?"Olá, "+i.name+"! Você é o próximo no Ed Barber Studio. Pode vir para cá.":"Olá, "+i.name+"! Você é o "+(n+1)+"º na fila do Ed Barber Studio, faltam uns "+waitBefore(i.id)+" min.");if(l)r.appendChild(l);
+    const x=el("button","sm","✕");x.setAttribute("aria-label","Remover");x.onclick=()=>remove(i);r.appendChild(x);
+    list.appendChild(r);
+  });
+}
+function route(){
+  const b=location.hash==="#barbeiro";
+  $("login").classList.toggle("hide",!(b&&!isBarber));
+  if(b&&isBarber)tab(true);
+}
+$("tC").onclick=()=>tab(false);$("tB").onclick=()=>tab(true);
+window.addEventListener("hashchange",route);
+$("doLogin").onclick=async()=>{
+  $("loginErr").textContent="";
+  try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);$("pass").value="";location.hash="barbeiro"}
+  catch(e){$("loginErr").textContent="E-mail ou senha incorretos."}
+};
+$("out").onclick=()=>{auth.signOut();location.hash="";tab(false)};
+$("join").onclick=async()=>{
+  const name=$("name").value.trim();
+  if(!name){$("name").focus();return}
+  if(!user){say("Conectando… tente de novo em instantes.");return}
+  try{Notification.requestPermission()}catch(e){}
+  const ref=db.collection("queue").doc(),ph=$("phone").value.replace(/\D/g,"");
+  try{
+    await ref.set({name,minutes:+$("svc").value,status:"waiting",createdAt:Date.now(),uid:user.uid});
+    if(ph.length>=10)await db.collection("contacts").doc(user.uid).set({phone:ph});
+    myId=ref.id;thanks=false;try{localStorage.setItem("ticket",myId)}catch(e){}
+    $("name").value="";$("phone").value="";render();
+  }catch(e){say("Não foi possível entrar na fila agora.")}
+};
+auth.onAuthStateChanged(u=>{
+  if(!u){auth.signInAnonymously().catch(()=>say("Não foi possível conectar. Confira o config.js."));return}
+  user=u;isBarber=!u.isAnonymous;
+  if(unC){unC();unC=null}phones={};
+  if(isBarber)unC=db.collection("contacts").onSnapshot(s=>{phones={};s.docs.forEach(d=>{phones[d.id]=d.data().phone});render()},()=>{});
+  $("out").classList.toggle("hide",!isBarber);
+  route();render();
+});
+db.collection("queue").orderBy("createdAt").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render()},()=>say("Erro ao carregar a fila."));
+</script>
+</body>
+</html>
