@@ -79,7 +79,8 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function say(t){$("status").textContent=t}
 function waiting(){return items.filter(i=>i.status==="waiting")}
 function serving(){return items.find(i=>i.status==="serving")}
-function waitBefore(id){let m=serving()?10:0;for(const w of waiting()){if(w.id===id)break;m+=+w.minutes}return m}
+function remaining(s){return s.servingAt?Math.max(5,Math.round(+s.minutes-(Date.now()-s.servingAt)/60000)):+s.minutes}
+function waitBefore(id){const sv=serving();let m=sv?remaining(sv):0;for(const w of waiting()){if(w.id===id)break;m+=+w.minutes}return m}
 function wa(i,msg){let p=phones[i.uid];if(!p)return null;if(p.length<=11)p="55"+p;
   const a=el("a","wa","WhatsApp");a.href="https://wa.me/"+p+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";return a}
 function alertMe(msg){
@@ -99,7 +100,7 @@ function tab(b){
 function render(){
   const w=waiting(),s=serving();
   $("nWait").textContent=w.length;
-  $("nTime").textContent=w.reduce((a,i)=>a+ +i.minutes,0)+(s?10:0);
+  $("nTime").textContent=w.reduce((a,i)=>a+ +i.minutes,0)+(s?remaining(s):0);
   if(loaded)say(s?"Atendendo agora: "+s.name:"Barbeiro livre");
   const mine=items.find(i=>i.id===myId);
   if(loaded&&myId&&!mine){myId=null;thanks=true;lastKey=null;try{localStorage.removeItem("ticket")}catch(e){}}
@@ -109,11 +110,16 @@ function render(){
   if(!mine&&thanks)box.appendChild(el("b","","Obrigado pela visita! ✂️"));
   if(mine){
     box.appendChild(el("small","","Olá, "+mine.name));
-    const key=mine.status==="serving"?"serving":(w[0]&&w[0].id===mine.id?"next":"other");
-    if(key!==lastKey){if(key==="next")alertMe("Você é o próximo! Fique por perto.");if(key==="serving")alertMe("É a sua vez! Pode ir até a cadeira.");lastKey=key}
+    const pos=w.findIndex(i=>i.id===mine.id);
+    const key=mine.status==="serving"?"serving":(pos===0?"first":(pos===1?"soon":"other"));
+    if(key!==lastKey){
+      if(key==="soon")alertMe("Está chegando a sua vez! Faltam uns "+waitBefore(mine.id)+" min. Vá se aproximando.");
+      else if(key==="first"&&lastKey==="other")alertMe("Você é o próximo! Fique por perto.");
+      if(key==="serving")alertMe("É a sua vez! Pode ir até a cadeira.");
+      lastKey=key}
     if(mine.status==="serving"){box.appendChild(el("div","big","É a sua vez!"));box.appendChild(el("div","tag","Pode ir até a cadeira."))}
     else{
-      if(key==="next"){const n=el("div","tag","🔔 Você é o próximo! Fique por perto.");n.style.margin="6px 0";box.appendChild(n)}
+      if(key==="soon"||key==="first"){const n=el("div","tag",key==="soon"?"🔔 Está chegando a sua vez! Faltam uns "+waitBefore(mine.id)+" min. Vá se aproximando.":"🔔 Você é o próximo! Fique por perto.");n.style.margin="6px 0";box.appendChild(n)}
       box.appendChild(el("div","big",(w.findIndex(i=>i.id===mine.id)+1)+"º na fila"));
       box.appendChild(el("div","","Espera estimada: ~"+waitBefore(mine.id)+" min"));
       const h=el("small","","Deixe esta página aberta para receber o aviso.");h.style.cssText="display:block;margin-top:6px";box.appendChild(h);
@@ -133,14 +139,14 @@ function render(){
     now.appendChild(el("small","","Cadeira livre"));
     const b=el("button","pri",w.length?"Chamar próximo: "+w[0].name:"Ninguém na fila");
     b.style.cssText="width:100%;margin-top:10px";b.disabled=!w.length;
-    b.onclick=()=>db.collection("queue").doc(w[0].id).update({status:"serving"});now.appendChild(b);
+    b.onclick=()=>db.collection("queue").doc(w[0].id).update({status:"serving",servingAt:Date.now()});now.appendChild(b);
   }
   const list=$("list");list.replaceChildren();
   if(!w.length)list.appendChild(el("div","empty","Fila vazia"));
   w.forEach((i,n)=>{
     const r=el("div","row");r.appendChild(el("div","pos",n+1));
     const g=el("div","grow");g.appendChild(el("div","",i.name));g.appendChild(el("small","",SV[i.minutes]+" · "+i.minutes+" min"));r.appendChild(g);
-    const l=wa(i,n===0?"Olá, "+i.name+"! Você é o próximo no Ed Barber Studio. Pode vir para cá.":"Olá, "+i.name+"! Você é o "+(n+1)+"º na fila do Ed Barber Studio, faltam uns "+waitBefore(i.id)+" min.");if(l)r.appendChild(l);
+    const l=wa(i,n===1?"Olá, "+i.name+"! Está chegando a sua vez no Ed Barber Studio. Faltam uns "+waitBefore(i.id)+" min, vá se aproximando.":n===0?"Olá, "+i.name+"! Você é o próximo no Ed Barber Studio. Pode vir para cá.":"Olá, "+i.name+"! Você é o "+(n+1)+"º na fila do Ed Barber Studio, faltam uns "+waitBefore(i.id)+" min.");if(l)r.appendChild(l);
     const x=el("button","sm","✕");x.setAttribute("aria-label","Remover");x.onclick=()=>remove(i);r.appendChild(x);
     list.appendChild(r);
   });
@@ -152,6 +158,7 @@ function route(){
 }
 $("tC").onclick=()=>tab(false);$("tB").onclick=()=>tab(true);
 window.addEventListener("hashchange",route);
+setInterval(render,60000);
 $("doLogin").onclick=async()=>{
   $("loginErr").textContent="";
   try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);$("pass").value="";location.hash="barbeiro"}
